@@ -27,7 +27,7 @@ struct PaletteDropGuideView: View {
                 .animation(.easeInOut(duration: Theme.Duration.dropGuide), value: horizontalFlash)
         }
         // Its host is typed to this view, so the root's scope is applied from inside.
-        .motionScope()
+        .motionScope().themeScope()
     }
 
     private var outerCorner: CGPoint {

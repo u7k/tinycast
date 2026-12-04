@@ -9,13 +9,13 @@ final class AIChatSplitViewController: NSSplitViewController {
         super.init(nibName: nil, bundle: nil)
 
         let sidebarItem = NSSplitViewItem(
-            sidebarWithViewController: NSHostingController(rootView: sidebar.motionScope()))
+            sidebarWithViewController: NSHostingController(rootView: sidebar.motionScope().themeScope()))
         sidebarItem.minimumThickness = Theme.Size.aiChatSidebarMinimum
         sidebarItem.maximumThickness = Theme.Size.aiChatSidebarMaximum
         sidebarItem.canCollapse = true
 
         let detailItem = NSSplitViewItem(
-            viewController: NSHostingController(rootView: detail.motionScope()))
+            viewController: NSHostingController(rootView: detail.motionScope().themeScope()))
         detailItem.minimumThickness = Theme.Size.aiChatDetailMinimum
 
         addSplitViewItem(sidebarItem)

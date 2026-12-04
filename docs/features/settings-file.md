@@ -143,6 +143,23 @@ Where a number has a special case, the case is a word:
 On first launch, `general.language` is set to the primary system language if supported, otherwise
 `"en"`. That explicit choice is saved; later system-language changes do not change it.
 
+## Color themes
+
+`appearance.theme` remembers the Default theme’s macOS appearance (`system`, `light` or `dark`).
+`appearance.colorTheme` selects the color palette. Use `tinycast` for Default, `tokyo-night`,
+`osaka-jade`, `gruvbox`, `catppuccin`, or the filename of a custom JSON theme without its extension.
+
+```json
+{
+  "appearance": {
+    "theme": "system",
+    "colorTheme": "osaka-jade"
+  }
+}
+```
+
+You can also choose a palette in **Settings → General → Appearance**. See [Theme files](theme-file.md) for the JSON format, color keys, examples, and import instructions.
+
 ## Shortcut chords
 
 `[fn+][ctrl+][option+][shift+][cmd+]key`, written in that order and read in any; `control`, `opt`,

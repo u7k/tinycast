@@ -162,7 +162,7 @@ final class SettingsEditorPresenter: NSObject {
                 rootView: Theme.Colors.dialogDimming
                     .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
                     .ignoresSafeArea()
-                    .motionScope())
+                    .motionScope().themeScope())
         }
 
         override var canBecomeKey: Bool { false }
@@ -418,6 +418,6 @@ extension View {
             .environment(core.chatGPTSubscription)
             .environment(core.installedAI)
             .scrollContentBackground(.hidden)
-            .motionScope()
+            .motionScope().themeScope()
     }
 }

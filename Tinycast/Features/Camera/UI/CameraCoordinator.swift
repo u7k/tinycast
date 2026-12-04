@@ -70,7 +70,7 @@ final class CameraCoordinator {
     }
 
     private func present() {
-        let hosting = NSHostingView(rootView: CameraView(coordinator: self).motionScope())
+        let hosting = NSHostingView(rootView: CameraView(coordinator: self).motionScope().themeScope())
         hosting.setFrameSize(hosting.fittingSize)
         let panel = CameraPanel(content: hosting)
         panel.onAction = { [weak self] action in

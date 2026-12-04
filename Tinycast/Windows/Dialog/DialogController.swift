@@ -41,8 +41,24 @@ final class DialogController: NSObject, NSWindowDelegate {
     }
 
     func notice(title: String, message: String, symbol: String, tone: DialogTone) async {
+        await notice(title: title, message: message, symbol: symbol, tone: tone, scrollsMessage: false)
+    }
+
+    /// Theme validation enables scrolling when several file errors share one notice.
+    ///
+    /// ## Discussion
+    /// Pass `true` to let the message scroll if it exceeds the available height.
+    /// Short messages still fit inline, and the OK button stays visible.
+    ///
+    /// ## Example
+    /// ```swift
+    /// await dialogs.notice(
+    ///     title: title, message: message, symbol: "paintpalette",
+    ///     tone: .danger, scrollsMessage: issues.count > 1)
+    /// ```
+    func notice(title: String, message: String, symbol: String, tone: DialogTone, scrollsMessage: Bool) async {
         let request = DialogRequest(
-            title: title, message: message, symbol: symbol, tone: tone,
+            title: title, message: message, scrollsMessage: scrollsMessage, symbol: symbol, tone: tone,
             actions: [DialogAction(title: String(localized: "OK"), role: .cancel)], defaultIndex: 0,
             cancelIndex: 0)
         _ = await present(request)
@@ -173,7 +189,7 @@ final class DialogController: NSObject, NSWindowDelegate {
 
     private func hostingView(_ view: some View, width: CGFloat, minHeight: CGFloat) -> NSView {
         let hosting = NSHostingView(
-            rootView: AnyView(view.environment(\.metrics, metrics).motionScope()))
+            rootView: AnyView(view.environment(\.metrics, metrics).motionScope().themeScope()))
         // Measure at the fixed width first: the message wraps, so height follows width.
         hosting.setFrameSize(NSSize(width: width, height: minHeight))
         let fitted = hosting.fittingSize

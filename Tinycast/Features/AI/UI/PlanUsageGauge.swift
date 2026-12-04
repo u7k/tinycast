@@ -4,7 +4,7 @@ enum PlanUsageGauge {
     private static let trackOpacity = 0.3
 
     /// A template while the limit is comfortable, so the menu bar inks it like its neighbours.
-    static func image(for target: PlanUsagePin.Target?) -> NSImage {
+    @MainActor static func image(for target: PlanUsagePin.Target?) -> NSImage {
         let level = target?.window.level ?? .normal
         let fraction = target?.window.fraction ?? 0
         let isTemplate = level == .normal
@@ -12,9 +12,10 @@ enum PlanUsageGauge {
             target.flatMap { NSImage(named: $0.provider.brand.assetName) }
             ?? NSImage(systemSymbolName: "sparkles", accessibilityDescription: nil)
         let side = Theme.Size.planUsageGauge
+        let tint = level.nsTint
         let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { bounds in
             let ink = isTemplate ? NSColor.black : NSColor.labelColor
-            drawRing(in: bounds, fraction: fraction, ink: ink, fill: isTemplate ? ink : level.nsTint)
+            drawRing(in: bounds, fraction: fraction, ink: ink, fill: isTemplate ? ink : tint)
             if let mark { draw(mark, in: bounds, ink: ink) }
             return true
         }

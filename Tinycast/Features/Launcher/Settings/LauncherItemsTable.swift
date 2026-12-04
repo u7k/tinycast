@@ -256,5 +256,6 @@ private struct LauncherItemCell: View {
         .environment(aliases)
         .environment(hotKeys)
         .motionScope()
+        .themeScope()
     }
 }

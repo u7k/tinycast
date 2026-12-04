@@ -9,6 +9,7 @@ struct ChatMarkdownSource: Equatable {
     let prefix: [Int]
     let failedFrom: Int?
     let metrics: InterfaceMetrics
+    var theme = ColorTheme.defaultTheme
 }
 
 struct ChatRenderedText {
@@ -88,9 +89,14 @@ struct ChatMarkdownRenderer {
 
     private var bodyFont: NSFont { typography.textNSFont(.body) }
 
+    private func native(_ color: Color) -> NSColor {
+        Theme.Colors.native(color, in: source.theme)
+    }
+
     private func textColor(_ context: Context) -> NSColor {
-        if context.failed { return NSColor(Theme.Colors.destructive) }
-        return context.secondary ? NSColor(Theme.Colors.textSecondary) : .labelColor
+        if context.failed { return native(Theme.Colors.destructive) }
+        if context.secondary { return native(Theme.Colors.textSecondary) }
+        return source.theme == .defaultTheme ? .labelColor : native(Theme.Colors.labelPrimary)
     }
 
     /// `first` numbers the blocks when a list item renders its later blocks one at a time.
@@ -121,7 +127,7 @@ struct ChatMarkdownRenderer {
             case .quote(let inner):
                 let bar = Self.fullWidthBlock()
                 bar.setWidth(Theme.Size.markdownQuoteBar, type: .absoluteValueType, for: .border, edge: .minX)
-                bar.setBorderColor(NSColor(Theme.Colors.border), for: .minX)
+                bar.setBorderColor(native(Theme.Colors.border), for: .minX)
                 bar.setWidth(spacing.lg, type: .absoluteValueType, for: .padding, edge: .minX)
                 bar.setWidth(context.indent, type: .absoluteValueType, for: .margin, edge: .minX)
                 bar.setWidth(after, type: .absoluteValueType, for: .margin, edge: .maxY)
@@ -141,12 +147,12 @@ struct ChatMarkdownRenderer {
                 // Held where the equation will land, so finishing it swaps in place, not across.
                 let dots = NSMutableAttributedString(
                     string: "…",
-                    attributes: [.font: bodyFont, .foregroundColor: NSColor(Theme.Colors.textTertiary)])
+                    attributes: [.font: bodyFont, .foregroundColor: native(Theme.Colors.textTertiary)])
                 centred(dots, in: context, into: output, after: after)
             case .rule:
                 let line = Self.fullWidthBlock()
                 line.setWidth(Theme.Size.hairline, type: .absoluteValueType, for: .border, edge: .maxY)
-                line.setBorderColor(NSColor(Theme.Colors.separator), for: .maxY)
+                line.setBorderColor(native(Theme.Colors.separator), for: .maxY)
                 line.setWidth(context.indent, type: .absoluteValueType, for: .margin, edge: .minX)
                 line.setWidth(after, type: .absoluteValueType, for: .margin, edge: .maxY)
                 output.string.append(
@@ -212,7 +218,7 @@ struct ChatMarkdownRenderer {
             line.append(
                 NSAttributedString(
                     string: marker,
-                    attributes: [.font: bodyFont, .foregroundColor: NSColor(Theme.Colors.textSecondary)]))
+                    attributes: [.font: bodyFont, .foregroundColor: native(Theme.Colors.textSecondary)]))
         }
         line.append(drawn)
         line.append(NSAttributedString(string: "\n", attributes: [.font: font]))
@@ -236,7 +242,7 @@ struct ChatMarkdownRenderer {
                 }
                 if intent.contains(.code) {
                     runFont = typography.textNSFont(.body, monospaced: true)
-                    attributes[.backgroundColor] = NSColor(Theme.Colors.controlSurface)
+                    attributes[.backgroundColor] = native(Theme.Colors.controlSurface)
                 }
                 if intent.contains(.strikethrough) {
                     attributes[.strikethroughStyle] = NSUnderlineStyle.single.rawValue
@@ -293,9 +299,9 @@ struct ChatMarkdownRenderer {
             let span = NSRange(range, in: plain)
             let isCurrent = highlight.current?.leaf == leaf && highlight.current?.index == index
             let tint = isCurrent ? Theme.Colors.findCurrent : Theme.Colors.findMatch
-            text.addAttribute(.backgroundColor, value: NSColor(tint), range: span)
+            text.addAttribute(.backgroundColor, value: native(tint), range: span)
             guard isCurrent else { continue }
-            text.addAttribute(.foregroundColor, value: NSColor(Theme.Colors.findCurrentInk), range: span)
+            text.addAttribute(.foregroundColor, value: native(Theme.Colors.findCurrentInk), range: span)
             text.addAttribute(Self.currentMatch, value: true, range: span)
         }
     }
@@ -391,7 +397,7 @@ struct ChatMarkdownRenderer {
     private func colorSyntax(of body: NSMutableAttributedString, language: String?) {
         var inks: [SyntaxKind: NSColor] = [:]
         for token in SyntaxHighlighter.tokens(in: body.string, language: language) {
-            let ink = inks[token.kind] ?? NSColor(Self.syntaxColor(token.kind))
+            let ink = inks[token.kind] ?? native(Self.syntaxColor(token.kind))
             inks[token.kind] = ink
             body.addAttribute(.foregroundColor, value: ink, range: token.range)
         }
@@ -445,9 +451,9 @@ struct ChatMarkdownRenderer {
                 cell.setWidth(spacing.lg, type: .absoluteValueType, for: .padding, edge: .maxX)
                 if row > 0 {
                     cell.setWidth(Theme.Size.hairline, type: .absoluteValueType, for: .border, edge: .minY)
-                    cell.setBorderColor(NSColor(Theme.Colors.cardStroke), for: .minY)
+                    cell.setBorderColor(native(Theme.Colors.cardStroke), for: .minY)
                 }
-                if row == 0 { cell.backgroundColor = NSColor(Theme.Colors.cardFill) }
+                if row == 0 { cell.backgroundColor = native(Theme.Colors.cardFill) }
                 var inside = context
                 inside.secondary = context.secondary || row == 0
                 inside.indent = 0

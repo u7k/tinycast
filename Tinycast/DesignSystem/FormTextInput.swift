@@ -35,11 +35,12 @@ struct FormTextInput: NSViewRepresentable {
         context.coordinator.input = self
         let font = metrics.typography.textNSFont(.body)
         if view.font != font { view.font = font }
-        let color = NSColor(Theme.Colors.textPrimary)
+        let color = Theme.Colors.native(Theme.Colors.textPrimary, in: context.environment.colorTheme)
         if view.textColor != color { view.textColor = color }
+        let placeholderColor = Theme.Colors.native(Theme.Colors.textTertiary, in: context.environment.colorTheme)
         let placeholder = NSAttributedString(
             string: placeholder,
-            attributes: [.font: font, .foregroundColor: NSColor(Theme.Colors.textTertiary)])
+            attributes: [.font: font, .foregroundColor: placeholderColor])
         if view.placeholderAttributedString != placeholder {
             view.placeholderAttributedString = placeholder
         }

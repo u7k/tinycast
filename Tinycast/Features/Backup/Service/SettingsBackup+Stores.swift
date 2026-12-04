@@ -33,6 +33,7 @@ extension SettingsBackup {
             openOnCursorScreen: s.openOnCursorScreen,
             paletteDraggable: s.paletteDraggable,
             animationsEnabled: s.animationsEnabled,
+            colorTheme: s.colorTheme,
             iconStyle: s.iconStyle.rawValue,
             fileSearchEnabled: s.fileSearchEnabled,
             fileSearchScopes: s.fileSearchScopes,
@@ -293,6 +294,7 @@ extension SettingsBackup {
             settings.animationsEnabled = flag
             count += 1
         }
+        if let id = s.colorTheme, ColorTheme.isValidID(id) { settings.colorTheme = id }
         if let raw = s.iconStyle, let style = IconStyle(rawValue: raw) {
             settings.iconStyle = style
             count += 1

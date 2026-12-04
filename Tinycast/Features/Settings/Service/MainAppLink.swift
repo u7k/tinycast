@@ -83,6 +83,20 @@ final class MainAppLink {
         return status
     }
 
+    func importColorTheme(from url: URL, replacing: Bool) async throws -> Bool {
+        switch try await request(.importColorTheme(url, replacing: replacing)) {
+        case .themeInstalled: return true
+        case .themeAlreadyExists: return false
+        default: throw CocoaError(.coderReadCorrupt)
+        }
+    }
+
+    func openColorThemesFolder() async throws {
+        guard case .folderOpened = try await request(.openColorThemesFolder) else {
+            throw CocoaError(.coderReadCorrupt)
+        }
+    }
+
     func prepareBackup(at url: URL) async throws -> BackupPreview {
         guard case .backupPreview(let preview) = try await request(.backup(.prepare(url))) else {
             throw CocoaError(.coderReadCorrupt)
@@ -182,6 +196,7 @@ final class MainAppLink {
         case .readyToClose:
             finishClosing()
         case .status(let status):
+            if self.status.colorThemes != status.colorThemes { core.applyColorTheme(from: status.colorThemes) }
             self.status = status
             core.appIndex.adoptCommands(hidden: status.hiddenCommands, unlisted: status.unlistedCommands)
             core.hotKeys.capture.hyperRoute = status.hyperKey.route

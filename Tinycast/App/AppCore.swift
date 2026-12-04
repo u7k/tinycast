@@ -33,6 +33,9 @@ final class AppCore {
     let windowMover = WindowMover()
     let spaceSwitcher = SpaceSwitcher()
     let inputSourceSwitcher = InputSourceSwitcher()
+    @ObservationIgnored private(set) lazy var colorThemes = ColorThemeCatalog(
+        folder: AppPaths.settingsFile().deletingLastPathComponent().appending(path: "themes", directoryHint: .isDirectory))
+    @ObservationIgnored private var themeIssueNotices: Task<Void, Never>?
     let settings: AppSettings
     /// Mirrors settings into settings.json; nil while the Backup pane's switch is off.
     @ObservationIgnored private var settingsFile: SettingsFileRepository?
@@ -315,6 +318,9 @@ final class AppCore {
 
     private init() {
         let launcherRanking = LauncherRankingStore()
+        if ProcessRole.current == .main {
+            AppearanceThemeMigration.run(defaults: .standard, domain: Bundle.main.bundleIdentifier)
+        }
         let settings = AppSettings()
         let chatHistory = ChatHistoryStore(directory: AppPaths.applicationSupport())
         self.launcherRanking = launcherRanking
@@ -343,6 +349,15 @@ final class AppCore {
             NSApp.setActivationPolicy(.accessory)
             dictationAudioDucker.recover()
             load()
+            colorThemes.select(settings.colorTheme)
+            colorThemes.refresh(reportIssues: false)
+            observeThemeIssues()
+            applyColorTheme(from: colorThemes.themes)
+            track(colorThemes, { _ = $0.themes }, reproject: { $0.applyColorTheme(from: $0.colorThemes.themes) })
+            track({ _ = $0.colorTheme }) { core in
+                core.colorThemes.select(core.settings.colorTheme)
+                core.applyColorTheme(from: core.colorThemes.themes)
+            }
             loadHotKeys()
             pinnedEmoji.onPersistenceFailure = { [weak self] in
                 self?.showMessage(String(localized: "Couldn't save Emoji & Symbols pins"), tone: .danger)
@@ -503,6 +518,9 @@ final class AppCore {
         track({ _ = $0.snippetsEnabled }, reproject: { $0.applySnippetsStoreEnabled() })
         let mainApp = MainAppLink(link: link, mirror: makeSharedStateMirror, core: self)
         self.mainApp = mainApp
+        track({ _ = $0.colorTheme }) { core in
+            if let themes = core.mainApp?.status.colorThemes { core.applyColorTheme(from: themes) }
+        }
         hotKeys.onBindingEdit = { [weak mainApp] action, binding in
             mainApp?.send(.setShortcut(action, binding))
         }
@@ -713,6 +731,7 @@ final class AppCore {
     }
 
     func prepareForTermination() {
+        themeIssueNotices?.cancel()
         if settings.dictationEnabled { dictationCoordinator.prepareForTermination() }
         settingsFile?.flush()
         cloudSyncCoordinator.flush()
@@ -932,9 +951,12 @@ final class AppCore {
         trackChatRoute()
     }
 
-    /// `.system` resolves to `nil`, so AppKit follows macOS with nothing polling.
+    // Applies the saved System, Light, or Dark mode for Default, or the base mode of a named theme.
     private func applyAppearance() {
-        NSApp.appearance = settings.appearance.nsAppearance
+        let theme = Theme.Colors.current
+        let appearance: AppAppearance = theme.id == ColorTheme.defaultTheme.id
+            ? settings.appearance : (theme.base == .light ? .light : .dark)
+        NSApp.appearance = appearance.nsAppearance
     }
 
     /// A built panel keeps the behaviour it was made with, so the live ones are re-pointed.
@@ -942,6 +964,32 @@ final class AppCore {
         Motion.isEnabled = settings.animationsEnabled
         for case let panel as any AnimatedPanel in NSApp.windows {
             panel.followMotion()
+        }
+    }
+
+    // Applies the selected palette and its appearance. Falls back to Default without changing the saved selection.
+    func applyColorTheme(from themes: [ColorTheme]) {
+        Theme.Colors.apply(themes.first { $0.id == settings.colorTheme } ?? .defaultTheme)
+        applyAppearance()
+    }
+
+    // Reports refresh and import errors together when no other dialog is open. The launch scan stays silent.
+    private func observeThemeIssues() {
+        themeIssueNotices = Task { [weak self, colorThemes] in
+            var reportedScan = 0
+            let changes = Observations { [weak self] in (colorThemes.completedUserScans, self?.isShowingDialog == true) }
+            for await (scan, dialogOpen) in changes {
+                guard !Task.isCancelled, !dialogOpen, scan > reportedScan, let self else { continue }
+                reportedScan = scan
+                let issues = colorThemes.issues.sorted { $0.key < $1.key }
+                guard !issues.isEmpty else { continue }
+                let message = issues.map { ColorThemeImportError.description(filename: $0.key, reason: $0.value) }
+                    .joined(separator: "\n\n")
+                let title = issues.count == 1 ? String(localized: "Invalid Theme File") : String(localized: "Invalid Theme Files")
+                await dialogs.notice(
+                    title: title, message: message,
+                    symbol: "paintpalette", tone: .danger, scrollsMessage: issues.count > 1)
+            }
         }
     }
 

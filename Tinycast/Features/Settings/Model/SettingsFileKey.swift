@@ -13,6 +13,7 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case language = "general.language"
     case appearance = "appearance.theme"
     case animationsEnabled = "appearance.animations"
+    case colorTheme = "appearance.colorTheme"
     case iconStyle = "appearance.iconStyle"
     case interfaceSize = "appearance.interfaceSize"
     case compactMode = "appearance.compactMode"

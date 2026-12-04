@@ -4,6 +4,7 @@ import SwiftUI
 /// One AppKit text view per segment, since SwiftUI's `Text` selects only within one paragraph.
 struct ChatMarkdownText: View {
     @Environment(\.metrics) private var metrics
+    @Environment(\.colorTheme) private var theme
     @Environment(\.chatTextHighlight) private var highlight
     @Environment(\.chatCitations) private var citations
     @Environment(\.chatFindPath) private var path
@@ -22,7 +23,7 @@ struct ChatMarkdownText: View {
         ChatTextRepresentable(
             source: ChatMarkdownSource(
                 blocks: blocks, highlight: highlight, citations: citations, prefix: path,
-                failedFrom: failedFrom, metrics: metrics)
+                failedFrom: failedFrom, metrics: metrics, theme: theme)
         ) { rect in
             if rect != currentMatch { currentMatch = rect }
         }
@@ -203,10 +204,10 @@ final class ChatSelectableTextView: NSTextView {
             let path = RoundedRectangle(cornerRadius: metrics.radius.codeBlock, style: .continuous)
                 .path(in: box.insetBy(dx: line / 2, dy: line / 2)).cgPath
             context.addPath(path)
-            context.setFillColor(NSColor(Theme.Colors.cardFill).cgColor)
+            context.setFillColor(Theme.Colors.native(Theme.Colors.cardFill).cgColor)
             context.fillPath()
             context.addPath(path)
-            context.setStrokeColor(NSColor(Theme.Colors.cardStroke).cgColor)
+            context.setStrokeColor(Theme.Colors.native(Theme.Colors.cardStroke).cgColor)
             context.setLineWidth(line)
             context.strokePath()
         }
@@ -276,11 +277,9 @@ private final class ChatCodeHeader: NSView {
 
     init() {
         super.init(frame: .zero)
-        label.textColor = NSColor(Theme.Colors.textTertiary)
         label.lineBreakMode = .byTruncatingTail
         button.isBordered = false
         button.imagePosition = .imageOnly
-        button.contentTintColor = NSColor(Theme.Colors.textSecondary)
         button.target = self
         button.action = #selector(copyCode)
         addSubview(label)
@@ -299,6 +298,8 @@ private final class ChatCodeHeader: NSView {
 
     func show(code: String, language: String?, metrics: InterfaceMetrics) {
         self.code = code
+        label.textColor = Theme.Colors.native(Theme.Colors.textTertiary)
+        button.contentTintColor = Theme.Colors.native(Theme.Colors.textSecondary)
         label.stringValue = language ?? ""
         label.font = metrics.typography.textNSFont(.caption1)
     }

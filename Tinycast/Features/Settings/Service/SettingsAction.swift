@@ -7,6 +7,7 @@ enum SettingsAction: Codable, Sendable {
     case restartHyperKey
     case setICloudSyncEnabled(Bool)
     case setICloudSyncIncluded(SyncCategory, Bool)
+    case refreshColorThemes
     case refreshICloudSync
     case renameThisMac(String)
     case removeSyncDevice(String)

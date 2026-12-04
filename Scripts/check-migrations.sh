@@ -16,6 +16,9 @@ fi
 status=0
 for file in "${files[@]}"; do
     name=$(basename "$file" .swift)
+    if [[ "$name" == AppearanceThemeMigration && ${MARKETING_VERSION:-} =~ ^[1-9][0-9]*\. ]]; then
+        echo "::warning file=$file::AppearanceThemeMigration is deprecated as of Tinycast 1.0.0. Remove it as documented in docs/migrations.md."
+    fi
     if ! grep -q "\`$name\`" docs/migrations.md; then
         echo "✗ $name has no row in docs/migrations.md" >&2
         status=1

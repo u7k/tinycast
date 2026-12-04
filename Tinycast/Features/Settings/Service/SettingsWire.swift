@@ -29,11 +29,16 @@ enum SettingsWire {
         case extensions(ExtensionCall)
         case mcp(MCPSettingsCall)
         case backup(BackupSettingsCall)
+        case importColorTheme(URL, replacing: Bool)
+        case openColorThemesFolder
     }
 
     enum Reply: Codable, Sendable {
         case extensions(ExtensionCallResult)
         case mcp(MCPServerStatus?)
+        case themeInstalled
+        case themeAlreadyExists
+        case folderOpened
         case backupPreview(BackupPreview)
         case backupMessage(String)
         case failure(String)

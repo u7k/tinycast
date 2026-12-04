@@ -47,7 +47,7 @@ final class AppWindowController: NSObject, NSWindowDelegate {
     ) -> Bool {
         let root = content()
         return show(chrome: chrome, orderFront: orderFront) {
-            let hosting = NSHostingController(rootView: root.motionScope())
+            let hosting = NSHostingController(rootView: root.motionScope().themeScope())
             // Keep the window's size authoritative: an unconstrained fill would drive the frame.
             hosting.sizingOptions = []
             return hosting

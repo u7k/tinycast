@@ -228,7 +228,7 @@ struct CloudSyncTests {
     }
 
     @Test(arguments: [
-        SettingsFileKey.language, .notesFolder, .snippetsFolder, .dictationModel, .dictationMicrophone,
+        SettingsFileKey.language, .colorTheme, .notesFolder, .snippetsFolder, .dictationModel, .dictationMicrophone,
         .fileSearchScopes, .searchScopes
     ])
     func deviceSpecificSettingsStayOnTheirMac(_ key: SettingsFileKey) {

@@ -86,7 +86,7 @@ final class PlanUsageMenuBarController: NSObject, NSMenuDelegate {
         _ provider: PlanUsage.Provider, entry: PlanUsageEntry, now: Date
     ) -> NSMenuItem {
         let host = NSHostingView(
-            rootView: PlanUsageSection(provider: provider, entry: entry, now: now).motionScope())
+            rootView: PlanUsageSection(provider: provider, entry: entry, now: now).motionScope().themeScope())
         host.frame.size = host.fittingSize
         let item = NSMenuItem()
         item.view = host

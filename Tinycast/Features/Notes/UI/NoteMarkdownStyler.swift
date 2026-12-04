@@ -14,10 +14,9 @@ enum NoteMarkdownStyler {
     }
 
     /// The literal editor's attributes, and the base every rendered line starts from.
-    static let literal: Attributes = [
-        .font: NoteMarkdownTypography.body,
-        .foregroundColor: NSColor(Theme.Colors.noteText)
-    ]
+    static var literal: Attributes {
+        [.font: NoteMarkdownTypography.body, .foregroundColor: Theme.Colors.noteTextInk]
+    }
 
     private static let hidden: Attributes = [
         .font: NoteMarkdownTypography.hidden,
@@ -267,7 +266,7 @@ enum NoteMarkdownStyler {
     /// Pins a dynamic token to the current drawing appearance; the fragment cannot resolve one.
     private static func color(_ token: Color) -> NSColor {
         if let resolved = resolved[token] { return resolved }
-        let pinned = NSColor(cgColor: NSColor(token).cgColor) ?? NSColor(token)
+        let pinned = NSColor(cgColor: Theme.Colors.native(token).cgColor) ?? Theme.Colors.native(token)
         resolved[token] = pinned
         return pinned
     }

@@ -40,6 +40,6 @@ extension View {
             .environment(core.calendarStore)
             .environment(core.meetingClock)
             .environment(core.updateCoordinator)
-            .motionScope()
+            .motionScope().themeScope()
     }
 }

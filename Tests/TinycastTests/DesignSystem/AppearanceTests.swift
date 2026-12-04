@@ -90,6 +90,31 @@ struct AppearanceTests {
         #expect(try Self.components(Self.colors.panelScrim, in: .darkAqua)[0] == 0)
     }
 
+    @Test func namedThemeColorsAndFallbacksKeepTheirBaseAppearance() throws {
+        let vivid = try #require(ThemeRGBA(hex: "#FF3366"))
+        let theme = ColorTheme(id: "test", name: "Test", base: .dark, colors: ["textPrimary": vivid])
+        var environment = EnvironmentValues()
+        environment.colorTheme = theme
+        environment.colorScheme = .dark
+        let expected = Color(.sRGB, red: 1, green: 0.2, blue: 0.4)
+        #expect(Self.colors.textPrimary.resolve(in: environment) == expected.resolve(in: environment))
+        #expect(Self.colors.labelPrimary.resolve(in: environment) == expected.resolve(in: environment))
+        environment.colorScheme = .light
+        var baseline = environment
+        baseline.colorTheme = .defaultTheme
+        baseline.colorScheme = .dark
+        #expect(Self.colors.textPrimary.resolve(in: environment) == expected.resolve(in: environment))
+        #expect(Self.colors.textSecondary.resolve(in: environment) == Self.colors.textSecondary.resolve(in: baseline))
+    }
+
+    @Test func appKitSyntaxInkUsesTheSamePaletteAsSwiftUI() throws {
+        let vivid = try #require(ThemeRGBA(hex: "#00FF80"))
+        let theme = ColorTheme(id: "code", name: "Code", base: .dark, colors: ["syntax.keyword": vivid])
+        let ink = Color(nsColor: Self.colors.native(Self.colors.Syntax.keyword, in: theme))
+        #expect(try Self.components(ink, in: .darkAqua) == [0, 255, 128, 255])
+        #expect(try Self.components(ink, in: .aqua) == [0, 255, 128, 255])
+    }
+
     // MARK: App appearance
 
     @Test func systemHandsTheChoiceBackToAppKit() {

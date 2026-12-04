@@ -17,7 +17,7 @@ enum SyncSettingScope {
     static func category(of key: SettingsFileKey) -> SyncCategory? {
         switch key {
         // A feature's switch is enabled per Mac, and a folder, scope or device names this Mac.
-        case .language, .applicationsEnabled, .searchScopes, .systemSettingsEnabled,
+        case .language, .colorTheme, .applicationsEnabled, .searchScopes, .systemSettingsEnabled,
             .systemActionsEnabled, .builtInCommandsEnabled, .customCommandsEnabled,
             .quicklinksEnabled, .appleShortcutsEnabled, .aiEnabled, .dictationModel,
             .dictationMicrophone, .fileSearchEnabled, .fileSearchScopes, .notesEnabled,

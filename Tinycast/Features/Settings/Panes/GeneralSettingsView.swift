@@ -76,13 +76,7 @@ struct GeneralSettingsView: View {
             }
 
             Section {
-                Picker(selection: $settings.appearance) {
-                    ForEach(AppAppearance.allCases) { appearance in
-                        Text(appearance.title).tag(appearance)
-                    }
-                } label: {
-                    SettingsRowTitle(.generalAppearance, "Appearance")
-                }
+                ColorThemeSettingsRow()
                 Picker(selection: $settings.iconStyle) {
                     ForEach(IconStyle.allCases) { style in
                         Text(style.title).tag(style)

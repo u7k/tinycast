@@ -22,6 +22,8 @@ enum DialogTone: Sendable {
 struct DialogRequest {
     let title: String
     var message: String?
+    // Allows the message to scroll when its text exceeds the available height.
+    var scrollsMessage = false
     /// Nil where the title already names the subject and a glyph would repeat it.
     let symbol: String?
     var tone: DialogTone = .neutral

@@ -61,7 +61,11 @@ final class PalettePanel: NSPanel, AnimatedPanel {
         // A transport's button is a first responder like any other; the search field outranks it.
         if let view = responder as? NSView, view.refusesKeyboardFocus { return false }
         guard super.makeFirstResponder(responder) else { return false }
-        fieldEditor?.insertionPointColor = Self.caretColor
+        if Theme.Colors.current == .defaultTheme {
+            fieldEditor?.insertionPointColor = Self.caretColor
+        } else {
+            updateSearchInk(Theme.Colors.current)
+        }
         trackComposition()
         if let context = fieldEditorContext { onFieldEditorFocused?(context) }
         return true
@@ -121,12 +125,20 @@ final class PalettePanel: NSPanel, AnimatedPanel {
             keyCode: UInt16(arrow.code))
     }
 
-    private static let caretColor = NSColor(Theme.Colors.textPrimary)
+    private static var caretColor: NSColor { Theme.Colors.native(Theme.Colors.textPrimary) }
+
+    /// AppKit retains its active editor when SwiftUI updates the underlying search field.
+    func updateSearchInk(_ theme: ColorTheme) {
+        guard let editor = fieldEditor, editor.isFieldEditor else { return }
+        let ink = Theme.Colors.native(Theme.Colors.textPrimary, in: theme)
+        editor.textColor = theme == .defaultTheme ? .labelColor : ink
+        setSearchCaretHidden(paletteState?.menuOpen == true, color: ink)
+    }
 
     /// Caret hiding on SwiftUI's own field editor. docs/features/palette.md#menu-open-input-freeze
-    private func setSearchCaretHidden(_ hidden: Bool) {
+    private func setSearchCaretHidden(_ hidden: Bool, color: NSColor = PalettePanel.caretColor) {
         guard let editor = fieldEditor else { return }
-        editor.insertionPointColor = hidden ? .clear : Self.caretColor
+        editor.insertionPointColor = hidden ? .clear : color
         // Force a redraw so the caret flips at once rather than waiting out the blink timer.
         editor.updateInsertionPointStateAndRestartTimer(!hidden)
     }

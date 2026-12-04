@@ -37,6 +37,7 @@ struct NoteEditorView: NSViewRepresentable {
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
         context.coordinator.parent = self
         context.coordinator.update(input)
+        context.coordinator.updateTheme(context.environment.colorTheme)
         context.coordinator.setRendersMarkdown(rendersMarkdown)
     }
 
@@ -109,6 +110,16 @@ struct NoteEditorView: NSViewRepresentable {
             input = next
             guard authoritative else { return }
             install(next, resetUndo: true)
+        }
+
+        private var theme = Theme.Colors.current
+
+        func updateTheme(_ newTheme: ColorTheme) {
+            guard newTheme != theme, let textView else { return }
+            theme = newTheme
+            NoteEditorView.applyColors(to: textView)
+            appearanceChanged()
+            textView.needsDisplay = true
         }
 
         func setRendersMarkdown(_ rendersMarkdown: Bool) {
@@ -205,6 +216,15 @@ struct NoteEditorView: NSViewRepresentable {
         }
     }
 
+    private static func applyColors(to textView: NSTextView) {
+        textView.textColor = Theme.Colors.noteTextInk
+        textView.insertionPointColor = Theme.Colors.noteTextInk
+        textView.selectedTextAttributes = [
+            .backgroundColor: Theme.Colors.native(Theme.Colors.selection),
+            .foregroundColor: Theme.Colors.noteTextInk
+        ]
+    }
+
     static func configure(_ textView: NSTextView) {
         textView.isRichText = false
         textView.importsGraphics = false
@@ -222,12 +242,7 @@ struct NoteEditorView: NSViewRepresentable {
         textView.textContainer?.widthTracksTextView = true
         textView.textContainer?.lineFragmentPadding = 0
         textView.font = NoteMarkdownTypography.body
-        textView.textColor = NSColor(Theme.Colors.noteText)
-        textView.insertionPointColor = NSColor(Theme.Colors.noteText)
-        textView.selectedTextAttributes = [
-            .backgroundColor: NSColor(Theme.Colors.selection),
-            .foregroundColor: NSColor(Theme.Colors.noteText)
-        ]
+        applyColors(to: textView)
         textView.isAutomaticQuoteSubstitutionEnabled = false
         textView.isAutomaticDashSubstitutionEnabled = false
         textView.isAutomaticTextReplacementEnabled = false

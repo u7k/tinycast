@@ -29,7 +29,7 @@ There are 23 panes in four groups.
 | Pop to Root Search                | Immediately · After 5, 15, 30, 60 or 90 seconds                                                                                                                                                   | **Immediately**                                                            |
 | Escape Key Behavior               | Navigate back or close window · Close window and pop to root                                                                                                                                      | **Navigate back or close window**                                          |
 | Auto-switch input source          | None, or any keyboard input source you have                                                                                                                                                       | **None**                                                                   |
-| Appearance                        | System · Light · Dark                                                                                                                                                                             | **System**                                                                 |
+| Appearance                        | Default (System · Light · Dark) or a named theme                                                                                                                                                                             | **System**                                                                 |
 | Show animations                   | On · Off                                                                                                                                                                                          | **On**                                                                     |
 | Interface size                    | Default · Large · Larger                                                                                                                                                                          | **Default**                                                                |
 | Window mode                       | Compact · Expanded                                                                                                                                                                                | **Compact**                                                                |
@@ -47,6 +47,17 @@ There are 23 panes in four groups.
 
 See [The palette](/docs/palette), [Learned ranking](/docs/launcher#learned-ranking) and
 [Hotkeys](/docs/reference/hotkeys#hyper-key).
+
+### Appearance
+
+Choose **System**, **Light**, or **Dark** under **Default** to switch directly from any theme. Tinycast remembers the last Default mode. You can also choose a named theme such as **Tokyo Night**, **Osaka Jade**, **Gruvbox**, or **Catppuccin**.
+[Gruvbox](https://github.com/morhetz/gruvbox) uses its standard dark palette.
+[Catppuccin](https://catppuccin.com/palette/) uses Mocha across system appearances.
+**Add Custom Theme…** opens a JSON file and selects the imported theme. With the settings file
+enabled, you can also select it using `appearance.colorTheme`. Edit the copy in
+`~/.config/tinycast/themes/` and choose **Refresh Themes**. The Dev channel uses `~/.config/tinycast-dev/themes/`.
+The display name and the filename (including `.json`) each allow up to 256 characters.
+At launch, Tinycast loads valid themes and silently skips invalid files. **Refresh Themes** lists any skipped files. Importing a theme copies it into this folder, refreshes the list, and reports any files that were skipped.
 
 ### Permissions
 

@@ -52,6 +52,7 @@ struct MainAppStatus: Codable, Equatable, Sendable {
         var availableVersion: String?
     }
 
+    var colorThemes: [ColorTheme] = [.defaultTheme]
     var hiddenCommands: Set<CommandID> = []
     var unlistedCommands: Set<CommandID> = []
     var launcherRankingIsEmpty = true

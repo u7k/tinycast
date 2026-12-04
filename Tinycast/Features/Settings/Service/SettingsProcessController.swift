@@ -60,8 +60,8 @@ final class SettingsProcessController {
         self.mirror = mirror
         link.start()
         mirror.start()
-        show(request)
         observeStatus()
+        show(request)
     }
 
     private func offerRelaunch() {
@@ -152,6 +152,8 @@ final class SettingsProcessController {
             core.cloudSyncCoordinator.setEnabled(enabled)
         case .setICloudSyncIncluded(let category, let included):
             core.cloudSyncCoordinator.setIncluded(included, for: category)
+        case .refreshColorThemes:
+            core.colorThemes.refresh()
         case .refreshICloudSync:
             core.cloudSyncCoordinator.refresh()
         case .renameThisMac(let name):
@@ -254,6 +256,20 @@ final class SettingsProcessController {
             do {
                 try Task.checkCancellation()
                 switch call {
+                case .importColorTheme(let url, let replacing):
+                    do {
+                        let id = try await core.colorThemes.install(from: url, replacing: replacing)
+                        try Task.checkCancellation()
+                        core.settings.colorTheme = id
+                        reply = .themeInstalled
+                    } catch ColorThemeImportError.alreadyExists {
+                        reply = .themeAlreadyExists
+                    }
+                case .openColorThemesFolder:
+                    let folder = core.colorThemes.folder
+                    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                    guard NSWorkspace.shared.open(folder) else { throw CocoaError(.fileReadUnknown) }
+                    reply = .folderOpened
                 case .extensions(let call): reply = try await performExtension(call, report: report)
                 case .mcp(let call): reply = try await performMCP(call)
                 case .backup(let call): reply = try await performBackup(call, id: id)
@@ -406,6 +422,7 @@ final class SettingsProcessController {
         let cloud = core.cloudSyncCoordinator
         let updates = core.updateCoordinator
         return MainAppStatus(
+            colorThemes: core.colorThemes.themes,
             hiddenCommands: core.appIndex.hiddenCommands,
             unlistedCommands: core.appIndex.unlistedCommands,
             launcherRankingIsEmpty: core.launcherRanking.isEmpty,

@@ -76,6 +76,27 @@ struct PaletteMenuClickTests {
         #expect(palette.view.activations == 1)
     }
 
+    @Test func anOpenQueryRecolorsWithoutMovingItsSelectionOrFirstResponder() throws {
+        let palette = try PaletteFixture()
+        let (field, _) = palette.addTextViews()
+        try #require(palette.panel.makeFirstResponder(field))
+        let editor = try #require(palette.panel.firstResponder as? NSTextView)
+        editor.string = "Terminal"
+        let range = NSRange(location: 2, length: 3)
+        editor.setSelectedRange(range)
+        let green = try #require(ThemeRGBA(hex: "#00FF00"))
+        let theme = ColorTheme(id: "green", name: "Green", base: .dark, colors: ["textPrimary": green])
+        palette.panel.updateSearchInk(theme)
+        #expect(editor.textColor?.usingColorSpace(.sRGB)?.greenComponent == 1)
+        #expect(editor.insertionPointColor.usingColorSpace(.sRGB)?.redComponent == 0)
+        #expect(editor.textColor?.usingColorSpace(.sRGB)?.redComponent == 0)
+        #expect(palette.panel.firstResponder === editor)
+        #expect(editor.string == "Terminal")
+        #expect(editor.selectedRange() == range)
+        palette.panel.updateSearchInk(.defaultTheme)
+        #expect(editor.textColor == .labelColor)
+    }
+
     // MARK: Scrolling
 
     @Test func scrollingKeepsTheMenuOfAnOrdinaryScreen() throws {

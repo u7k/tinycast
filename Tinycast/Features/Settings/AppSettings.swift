@@ -278,6 +278,10 @@ final class AppSettings {
         didSet { defaults.set(animationsEnabled, forKey: Key.animationsEnabled.rawValue) }
     }
 
+    var colorTheme: String {
+        didSet { defaults.set(colorTheme, forKey: Key.colorTheme.rawValue) }
+    }
+
     var iconStyle: IconStyle {
         didSet { defaults.set(iconStyle.rawValue, forKey: Key.iconStyle.rawValue) }
     }
@@ -758,6 +762,7 @@ final class AppSettings {
         case .autoSwitchInputSource: adopt(\.autoSwitchInputSourceID, from: stored)
         case .paletteDraggable: adopt(\.paletteDraggable, from: stored)
         case .animationsEnabled: adopt(\.animationsEnabled, from: stored)
+        case .colorTheme: adopt(\.colorTheme, from: stored)
         case .iconStyle: adopt(\.iconStyle, from: stored)
         case .palettePosition: adopt(\.palettePositions, from: stored)
         case .paletteExpandedCenterDisplays: adopt(\.paletteExpandedCenterDisplays, from: stored)
@@ -946,6 +951,9 @@ final class AppSettings {
         animationsEnabled =
             defaults.object(forKey: Key.animationsEnabled.rawValue) == nil
             || defaults.bool(forKey: Key.animationsEnabled.rawValue)
+        colorTheme = defaults.string(forKey: Key.colorTheme.rawValue).flatMap {
+            ColorTheme.isValidID($0) ? $0 : nil
+        } ?? ColorTheme.defaultTheme.id
         iconStyle = defaults.string(forKey: Key.iconStyle.rawValue).flatMap(IconStyle.init) ?? .system
         palettePositions =
             defaults.dictionary(forKey: Key.palettePosition.rawValue)

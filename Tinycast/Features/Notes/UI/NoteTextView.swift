@@ -76,7 +76,7 @@ final class NoteTextView: NSTextView, InjectableTextView {
             string: String(localized: "Start writing…"),
             attributes: [
                 .font: NoteMarkdownTypography.body,
-                .foregroundColor: NSColor(Theme.Colors.textTertiary)
+                .foregroundColor: Theme.Colors.native(Theme.Colors.textTertiary)
             ]
         ).draw(at: textContainerOrigin)
     }

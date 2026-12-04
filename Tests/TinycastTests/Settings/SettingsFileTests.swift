@@ -21,6 +21,26 @@ struct SettingsFileTests {
         #expect(runs.count == Set(runs).count)
     }
 
+    @Test func aCustomColorThemeAndAppearanceModePersistIndependently() throws {
+        let prefs = try ScratchDefaults("color-theme")
+        let settings = AppSettings(defaults: prefs.defaults, domain: prefs.name)
+        #expect(settings.colorTheme == ColorTheme.defaultTheme.id)
+        settings.appearance = .light
+        settings.colorTheme = "my-colors"
+        let restored = AppSettings(defaults: prefs.defaults, domain: prefs.name)
+        #expect(restored.colorTheme == "my-colors")
+        #expect(restored.appearance == .light)
+    }
+
+    @Test func settingsFilesKeepTheExistingAppearanceModeBesideThePaletteID() throws {
+        let file = Data(#"{"appearance":{"theme":"system","colorTheme":"osaka-jade"}}"#.utf8)
+        let parsed = try SettingsFileFormat.parse(file)
+        #expect(parsed.issues.isEmpty)
+        #expect(parsed.values[.appearance] == "system")
+        #expect(parsed.values[.colorTheme] == "osaka-jade")
+        #expect(try SettingsFileFormat.parse(SettingsFileFormat.render(parsed.values)) == parsed)
+    }
+
     @Test func sectionsFollowSidebarOrder() {
         #expect(
             SettingsFileKey.sections == [

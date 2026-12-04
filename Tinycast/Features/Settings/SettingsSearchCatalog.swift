@@ -142,7 +142,8 @@ enum SettingsSearchCatalog {
             keywords: ["onboarding", "welcome", "setup", "first run", "intro", "tour"]),
         .init(
             .generalAppearance, "Appearance",
-            keywords: ["dark", "light", "mode", "theme"]),
+            keywords: ["dark", "light", "system", "color theme", "palette", "custom", "import",
+                "Tokyo Night", "Osaka Jade", "Gruvbox", "Catppuccin"]),
         .init(
             .generalAppearance, "Icon style",
             keywords: ["icons", "colorful", "clear", "tinted", "dark", "widget", "theme"]),

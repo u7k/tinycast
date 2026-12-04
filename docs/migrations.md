@@ -31,3 +31,4 @@ When the check fails, delete everything the row lists, then the row.
 
 | Migration | Repairs | Delete with it |
 | --------- | ------- | -------------- |
+| `AppearanceThemeMigration` | An existing System, Light or Dark `appearance` without a `colorTheme` becomes an explicit Default palette. Introduced with the unreleased color themes feature after v0.18.0-beta.151. The release check warns when targeting Tinycast 1.0.0 or later. The one-stable-release rule can require earlier removal. | main-process `AppCore.init()` call before `AppSettings` reads preferences, migration source, `AppearanceThemeMigrationTests`, Xcode references, release-version warning in `Scripts/check-migrations.sh` and testing table row |

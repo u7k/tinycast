@@ -204,7 +204,7 @@ struct PopoverMenu: View {
     private func headerLabel(_ text: String) -> some View {
         Text(text)
             .font(metrics.typography.sectionHeader)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Theme.Colors.labelSecondary)
             .lineLimit(1)
             .truncationMode(.tail)
             .frame(height: metrics.size.menuSectionHeader, alignment: .leading)
@@ -316,7 +316,7 @@ struct PopoverMenu: View {
     private func sectionLabel(_ title: String, isFirst: Bool) -> some View {
         Text(title)
             .font(metrics.typography.sectionHeader)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Theme.Colors.labelSecondary)
             .lineLimit(1)
             .truncationMode(.tail)
             .frame(
@@ -385,14 +385,14 @@ private struct PopoverMenuRow: View {
                 }
                 Text(item.title)
                     .font(metrics.typography.menuRow)
-                    .foregroundStyle(item.isDestructive ? Color.red : Color.primary)
+                    .foregroundStyle(item.isDestructive ? Color.red : Theme.Colors.labelPrimary)
                     .lineLimit(1)
                 Spacer(minLength: metrics.spacing.sm)
                 if let detail = item.detail {
                     Text(detail)
                         // Smaller than the title it trails: a stated value, not a second label.
                         .font(metrics.typography.keyCap)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.Colors.labelSecondary)
                         .lineLimit(1)
                         // A notation opens with what identifies it, so the tail is what can go.
                         .truncationMode(.tail)

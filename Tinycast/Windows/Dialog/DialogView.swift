@@ -39,10 +39,19 @@ struct DialogView: View {
                     Text(request.title)
                         .font(metrics.typography.panelTitle)
                     if let message = request.message {
-                        Text(message)
+                        let text = Text(verbatim: message)
                             .font(metrics.typography.rowTitle)
                             .foregroundStyle(Theme.Colors.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
+                        if request.scrollsMessage {
+                            ViewThatFits(in: .vertical) {
+                                text
+                                ScrollView { text.frame(maxWidth: .infinity, alignment: .leading) }
+                            }
+                            .frame(maxHeight: metrics.size.dialogTextHeight)
+                        } else {
+                            text
+                        }
                     }
                 }
 

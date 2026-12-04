@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct RootPaletteView: View {
+    @Environment(\.colorTheme) private var colorTheme
     @Environment(AppCore.self) private var core
     @Environment(PaletteState.self) private var vm
     @Environment(AppIndex.self) private var appIndex
@@ -800,7 +801,7 @@ struct RootPaletteView: View {
                 Image(systemName: vm.mode.systemImage)
                     .font(metrics.typography.headerIcon)
                     .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.Colors.labelSecondary)
                     .frame(width: metrics.size.headerIconSlot)
                     .windowDraggable(settings.paletteDraggable, onBegan: beginDrag, onEnded: endDrag)
             }
@@ -969,11 +970,16 @@ struct RootPaletteView: View {
     /// The one search field — empty it's a drag handle, and any text hands every press to editing.
     private var searchField: some View {
         @Bindable var vm = vm
+        let color = Theme.Colors.native(Theme.Colors.textPrimary, in: colorTheme)
         return TextField("", text: $vm.query)
+            .foregroundColor(colorTheme == .defaultTheme ? nil : Color(nsColor: color))
             .textFieldStyle(.plain)
             .font(metrics.typography.searchField)
-            .tint(Theme.Colors.textPrimary)
+            .tint(Color(nsColor: color))
             .focused($searchFocused)
+            .onChange(of: colorTheme) {
+                if searchFocused { (hostWindow as? PalettePanel)?.updateSearchInk(colorTheme) }
+            }
             // Fills the row's height, so there's no gap above it for topDragStrip to meet.
             .frame(maxHeight: .infinity)
             .background(alignment: .leading) {
@@ -1011,7 +1017,7 @@ struct RootPaletteView: View {
 
     /// The Uninstall screen's primary action is destructive, so its pill isn't white.
     private var pillTint: Color {
-        vm.mode == .uninstall ? Theme.Colors.destructive : .primary
+        vm.mode == .uninstall ? Theme.Colors.destructive : Theme.Colors.labelPrimary
     }
 
     private func bottomBar(

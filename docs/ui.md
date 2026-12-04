@@ -35,7 +35,7 @@ Five load-bearing ideas, in priority order:
 
 These are the things that quietly break the look if changed. Preserve them unless the task is explicitly to change them.
 
-- **Dark is the baseline and its values are frozen.** Every `Theme.Colors` token resolves per appearance, and its **dark branch is the literal the forced-dark build shipped**, restated, never recomputed. Retune a light branch freely; touch a dark one only when the task is to change Dark. `AppCore.applyAppearance()` is the only place an appearance is assigned, from `AppSettings.appearance`; `.system` assigns `nil` so AppKit follows macOS.
+- **Dark is the baseline and its values are frozen.** Every `Theme.Colors` token resolves per appearance, and its **dark branch is the literal the forced-dark build shipped**, restated, never recomputed. Retune a light branch freely; touch a dark one only when the task is to change Dark. `AppCore.applyAppearance()` is the only place an appearance is assigned, from the active theme’s base or Default’s saved appearance; `.system` assigns `nil` so AppKit follows macOS.
 - **New colors go through `Theme.Colors.ramp(dark:light:)`** (an alpha that inverts) or `adaptive(dark:light:)` (two explicit `NSColor`s, for anything that isn't a plain inversion: `panelScrim`, `layoutPreviewGround`). Never a bare `Color.white.opacity(…)` in a view: it disappears in Light.
 - **No grays, no opaque fills on the surface.** Reach for `Theme.Colors.*` instead of `.gray`, `NSColor.windowBackground`, etc.
 - **Some colors stay fixed in both appearances, on purpose.** The `EdgeDissolve`/`OverflowFade` gradients are **mask luminance, not color**; inverting them breaks the dissolve everywhere. `IconTile` and the extension `SymbolTile` keep white ink on a saturated ground, which carries its own contrast; only the system icon style (see "Icon pack") changes how a tile paints. The selected compact shortcut glyph also stays white over its contrasting fill. And `IconCache` cannot use a dynamic `NSColor` at all: it rasterizes off-main, so the surface is carried explicitly and is part of the cache key.
@@ -48,7 +48,8 @@ These are the things that quietly break the look if changed. Preserve them unles
 - **Animations follow one switch.** General → Appearance → **Show animations**
   (`AppSettings.animationsEnabled`, on by default) reaches `Motion.isEnabled` through
   `AppCore.applyMotion()`. It is global for the reason `IconCache` is: a missed injection would animate
-  silently. Every `NSHostingView` and `NSHostingController` root applies `motionScope()`, which strips
+  silently. A themed hosting root applies `.motionScope().themeScope()`. The theme modifier supplies the active palette.
+  The motion modifier strips
   the animation from every transaction beneath it; a typed host applies it at the end of its view's
   `body`. A `.documentWindow` panel is an `AnimatedPanel` and sets its behaviour with `followMotion()`,
   and an `NSAnimationContext` group takes its duration from `Motion.duration(_:)`. So no animation
@@ -217,6 +218,18 @@ descriptor** at the scaled point size. Never reconstruct one as `.system(size:we
 hand-written weight table: on macOS `.headline` is Bold and `.caption2` is Medium, so a table
 _lightens_ them the moment the user leaves the default size. `menuSymbol` is the deliberate exception:
 it is an explicitly-sized glyph treatment, not a system text style, so scaling preserves Medium.
+
+### Color themes
+
+General → **Appearance** shows Default with its saved mode in parentheses, or the active theme’s name and swatch on one line.
+Long theme names truncate at the tail in both the closed selector and its menu. The menu item’s help contains the full name.
+The Default section always lists System, Light and Dark inline with three shade previews per mode. Choosing a mode switches directly to Default. Only the active mode or named theme carries a checkmark. Bundled palettes appear under Other, and installed palettes appear under Custom when present.
+Add Custom Theme…, Open Themes Folder and Refresh Themes follow. Named themes each use a fixed palette and native base.
+
+Use shared `Theme.Colors` tokens in SwiftUI. For native text and drawing, resolve the color through
+`Theme.Colors.native` when applying the palette. Settings also passes the resolved action tint to its native menu buttons.
+Changing the colors of an open search field must
+preserve its first responder, selection and text. See the [file format](features/theme-file.md).
 
 ### Colors (`Theme.Colors`): the alpha ramp
 

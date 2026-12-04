@@ -326,18 +326,19 @@ private struct AppRow: View {
                 }
             }
             Text(app.name)
+                .foregroundStyle(Theme.Colors.labelPrimary)
                 .font(metrics.typography.rowTitle)
                 .lineLimit(1)
             if let subtitle = app.subtitle {
                 Text(subtitle)
                     .font(metrics.typography.rowTrailing)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.Colors.labelSecondary)
                     .lineLimit(1)
             }
             if let alias = aliases.alias(for: app.preferenceKey) {
                 Text(alias)
                     .font(metrics.typography.rowTrailing)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.Colors.labelSecondary)
                     .lineLimit(1)
                     .padding(.horizontal, metrics.spacing.sm)
                     .padding(.vertical, metrics.spacing.xxs)
@@ -363,7 +364,7 @@ private struct AppRow: View {
                 } else {
                     Text(app.kindLabel)
                         .font(metrics.typography.rowTrailing)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.Colors.labelSecondary)
                 }
             }
         }

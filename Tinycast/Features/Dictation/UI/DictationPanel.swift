@@ -131,7 +131,7 @@ final class DictationPanelController: DictationPanelPresenting {
         let panel =
             panel
             ?? DictationPanel(
-                content: NSHostingView(rootView: DictationPanelView(state: state).motionScope()))
+                content: NSHostingView(rootView: DictationPanelView(state: state).motionScope().themeScope()))
         panel.onAccept = onAccept
         panel.onCancel = onCancel
         self.panel = panel

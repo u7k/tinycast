@@ -9,5 +9,5 @@ extension PlanUsage.Level {
         }
     }
 
-    var nsTint: NSColor { NSColor(tint) }
+    @MainActor var nsTint: NSColor { Theme.Colors.native(tint) }
 }
